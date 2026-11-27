@@ -1,0 +1,22 @@
+name: Build WhateverXe
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-13
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Apply Patch
+        run: |
+          git apply WhateverXe-0.8.3-s0ix-csb-resync.patch
+
+      - name: Build Kext
+        run: |
+          xcodebuild -project WhateverXe.xcodeproj -scheme WhateverXe -configuration Release -derivedDataPath ./build ARCHS=x86_64
+
+      - name: Upload Kext
+        uses: actions/upload-artifact@v4
+        with:
+          name: WhateverXe-Kext
+          path: build/Build/Products/Release/WhateverXe.kext
